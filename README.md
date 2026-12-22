@@ -36,7 +36,7 @@ an attacker to steal from the store database except a public key.
 
 ## Requirements
 
-- Zen Cart 2.1.0 or later (developed and tested on 2.2.2 — see
+- Zen Cart 2.1.0 or later (developed and tested on 2.2.3 — see
   [Compatibility](#compatibility))
 - PHP 8.0 or later with the OpenSSL extension
 - HTTPS (required by WebAuthn in every browser)
@@ -148,7 +148,7 @@ license included at `catalog/lib/WebAuthn/LICENSE`).
 
 | Zen Cart | Status |
 | -------- | ------ |
-| 2.2.2 | Developed and tested here, including live production use |
+| 2.2.2 – 2.2.3 | Developed and tested here, including live production use |
 | 2.1.0 – 2.2.1 | Should work — every core API this plugin uses was verified present in the 2.1.0 source (`Customer::login()`, the scripted installer base, the plugin language loaders, the notifier hooks). Not yet tested on a live 2.1.x store; reports welcome |
 | 2.0.x and earlier | Not supported |
 

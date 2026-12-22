@@ -17,7 +17,7 @@ return [
     'pluginDescription' => 'Lets customers sign in with a passkey (Face ID, fingerprint, Windows Hello, or a security key) instead of typing a password. Uses the WebAuthn standard. Passkeys appear in the browser autofill on the login page, so no extra buttons are added for customers who do not use them.',
     'pluginAuthor'      => 'Marcopolo',
     'pluginId'          => 2450,
-    'zcVersions'        => ['v210', 'v222'],
+    'zcVersions'        => ['v210', 'v220', 'v221', 'v222', 'v223'],
     'changelog'         => 'https://github.com/CcMarc/PasskeyLogin/blob/main/CHANGELOG.md',
     'github_repo'       => 'https://github.com/CcMarc/PasskeyLogin',
     'pluginGroups'      => [],
