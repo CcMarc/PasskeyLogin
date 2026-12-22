@@ -3,7 +3,7 @@
 File headers (`@version` / `@updated`) record the release that LAST MODIFIED
 each file, not the current release — same convention as Zen Cart core.
 
-## Unreleased
+## v1.0.4 (12-22-2026)
 
 - Accessibility: the box for renaming a saved passkey on the Passkeys page now has a name that screen readers announce ("Passkey name"), in English, French and Japanese. Nothing visible changes.
 

@@ -6,8 +6,8 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     GNU General Public License (GPL) - https://www.zen-cart.com/license/2_0.txt
- * @version     1.0.2
- * @updated     10-06-2026
+ * @version     1.0.4
+ * @updated     12-22-2026
  * @github      https://github.com/CcMarc/PasskeyLogin
  */
 // Template for the passkey_settings page. PUBLISHED into the active
