@@ -49,7 +49,7 @@ if (!defined('IS_ADMIN_FLAG')) {
                 <form method="post" action="index.php?main_page=passkey_settings&amp;action=rename" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0;">
                     <input type="hidden" name="securityToken" value="<?php echo htmlspecialchars($pkl_token, ENT_QUOTES); ?>">
                     <input type="hidden" name="passkey_id" value="<?php echo (int)$pk['passkey_id']; ?>">
-                    <input type="text" name="device_label" maxlength="80" value="<?php echo htmlspecialchars($pk['device_label'], ENT_QUOTES); ?>" style="flex:1 1 160px;min-width:140px;padding:7px 10px;border:1px solid #ccc;border-radius:6px;font-size:0.95em;">
+                    <input type="text" name="device_label" aria-label="<?php echo htmlspecialchars(PKL_LABEL_NAME, ENT_QUOTES); ?>" maxlength="80" value="<?php echo htmlspecialchars($pk['device_label'], ENT_QUOTES); ?>" style="flex:1 1 160px;min-width:140px;padding:7px 10px;border:1px solid #ccc;border-radius:6px;font-size:0.95em;">
                     <button type="submit" style="padding:7px 14px;background:#fff;border:1px solid #2f2a22;color:#2f2a22;border-radius:6px;font-size:0.9em;cursor:pointer;white-space:nowrap;"><?php echo PKL_BUTTON_SAVE_NAME; ?></button>
                 </form>
                 <div style="font-size:0.85em;opacity:0.7;margin-top:5px;">
