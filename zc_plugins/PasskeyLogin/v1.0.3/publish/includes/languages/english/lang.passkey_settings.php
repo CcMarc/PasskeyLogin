@@ -30,6 +30,7 @@ $define = [
     'PKL_BUTTON_REMOVE_YES' => 'Yes, Remove It',
     'PKL_BUTTON_CANCEL' => 'Cancel',
     'PKL_CONFIRM_REMOVE' => 'Remove this passkey? You will no longer be able to sign in with it.',
+    'PKL_LABEL_NAME' => 'Passkey name',
     'PKL_LABEL_ADDED' => 'Added',
     'PKL_LABEL_LAST_USED' => 'Last used',
     'PKL_JS_UNSUPPORTED' => 'Your browser does not support passkeys. You can keep signing in with your other options.',

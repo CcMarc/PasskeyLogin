@@ -31,6 +31,7 @@ $define = [
     'PKL_BUTTON_REMOVE_YES' => 'Oui, supprimez-la',
     'PKL_BUTTON_CANCEL' => 'Annuler',
     'PKL_CONFIRM_REMOVE' => 'Supprimer cette clé d’accès ? Vous ne pourrez plus vous connecter avec.',
+    'PKL_LABEL_NAME' => 'Nom de la clé d’accès',
     'PKL_LABEL_ADDED' => 'Ajoutée',
     'PKL_LABEL_LAST_USED' => 'Dernière utilisation',
     'PKL_JS_UNSUPPORTED' => 'Votre navigateur ne prend pas en charge les clés d’accès. Vous pouvez continuer à vous connecter en utilisant vos autres options.',

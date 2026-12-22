@@ -3,6 +3,10 @@
 File headers (`@version` / `@updated`) record the release that LAST MODIFIED
 each file, not the current release — same convention as Zen Cart core.
 
+## Unreleased
+
+- Accessibility: the box for renaming a saved passkey on the Passkeys page now has a name that screen readers announce ("Passkey name"), in English, French and Japanese. Nothing visible changes.
+
 ## v1.0.3 (10-11-2026)
 
 - Fixed the shopping cart's Continue Shopping link (and any other `zen_back_link()`) pointing at the Passkeys page after a visit to the login page. The background passkey requests sent by the login page (sign in options and verification) and by the account page's invitation banner (dismiss) are now removed from Zen Cart's navigation history, the same way core handles its popup pages, so the back link returns to the page the customer was actually on. Requests made from the Passkeys page itself are unchanged.

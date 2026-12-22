@@ -31,6 +31,7 @@ $define = [
     'PKL_BUTTON_REMOVE_YES' => 'はい、削除します',
     'PKL_BUTTON_CANCEL' => 'キャンセル',
     'PKL_CONFIRM_REMOVE' => 'このパスキーを削除しますか？削除すると、そのパスキーではサインインできなくなります。',
+    'PKL_LABEL_NAME' => 'パスキー名',
     'PKL_LABEL_ADDED' => '追加した',
     'PKL_LABEL_LAST_USED' => '最後に使用',
     'PKL_JS_UNSUPPORTED' => 'お使いのブラウザはパスキーに対応していません。引き続き、他の方法でサインインできます。',
