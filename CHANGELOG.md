@@ -3,6 +3,19 @@
 File headers (`@version` / `@updated`) record the release that LAST MODIFIED
 each file, not the current release — same convention as Zen Cart core.
 
+## v1.0.5 (12-23-2026)
+
+- My Account: the Passkeys link and the invitation now also appear on the ZCA Bootstrap template. On other templates, the link joins the list that holds the account links, or goes at the end of the page when there is no such list.
+- A long passkey name in Japanese, French or any other language with accented characters is now saved whole, up to 80 characters. It used to be cut in the middle of a character, which stopped the page with a database error.
+- The activity log and the sign in challenges are now pruned automatically, after 90 days and one hour, as the README says. The maintenance sweep clears expired challenges too. The upgrade adds a key to the activity log so this stays fast on a large store.
+- The Passkeys page, its template and its language files now load from inside the plugin. Nothing is copied into the store, and uninstall leaves no files or language folders behind. The upgrade removes the copies earlier versions made, except any that were edited.
+- Security: a passkey is now accepted only from the store's own address, with or without www, and no longer from other subdomains of the same domain. If customers reach your store at more than one host name, list the others under the new Additional Store Addresses setting.
+- Security: the session is now always renewed when a customer signs in with a passkey.
+- The limit on passkeys per customer now holds when two are added at the same moment.
+- The plugin no longer runs database queries on storefront pages other than login and My Account.
+- The installer now stops with a message on Zen Cart versions before 2.1.0, and 2.1.1 was added to the supported versions.
+- Added the full text of the GPL v2 as `LICENSE`.
+
 ## v1.0.4 (12-22-2026)
 
 - Accessibility: the box for renaming a saved passkey on the Passkeys page now has a name that screen readers announce ("Passkey name"), in English, French and Japanese. Nothing visible changes.

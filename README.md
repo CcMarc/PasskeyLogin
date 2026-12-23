@@ -2,9 +2,9 @@
 
 ![PasskeyLogin](https://socialify.git.ci/CcMarc/PasskeyLogin/image?custom_description=Passwordless+passkey+%28WebAuthn%29+sign+in+for+Zen+Cart&description=1&font=Inter&forks=1&issues=1&language=1&name=1&owner=0&pattern=Signal&pulls=1&stargazers=1&theme=Auto)
 
-[![Version](https://badgen.net/badge/version/v1.0.4/0e8a16)](https://github.com/CcMarc/PasskeyLogin/blob/main/CHANGELOG.md) [![PHP](https://badgen.net/badge/php/8.0%2B/777BB4)](https://www.php.net/)
+[![Version](https://badgen.net/badge/version/v1.0.5/0e8a16)](https://github.com/CcMarc/PasskeyLogin/blob/main/CHANGELOG.md) [![PHP](https://badgen.net/badge/php/8.0%2B/777BB4)](https://www.php.net/)
 [![Zen Cart](https://badgen.net/badge/zen%20cart/2.1.0%2B/F6851F)](https://www.zen-cart.com/)
-[![License](https://badgen.net/badge/license/GPL-2.0/blue)](https://www.zen-cart.com/license/2_0.txt)
+[![License](https://badgen.net/badge/license/GPL-2.0/blue)](https://github.com/CcMarc/PasskeyLogin/blob/main/LICENSE)
 [![Last Commit](https://badgen.net/github/last-commit/CcMarc/PasskeyLogin/main)](https://github.com/CcMarc/PasskeyLogin/commits/main)
 [![Release](https://badgen.net/github/release/CcMarc/PasskeyLogin)](https://github.com/CcMarc/PasskeyLogin/releases/latest)
 
@@ -22,7 +22,7 @@ an attacker to steal from the store database except a public key.
   so a customer's saved passkey appears inside the browser's own autofill
   when they tap the email field. Customers without a passkey see a page
   identical to stock.
-- **My Account**: a Passkeys tile is added to the account tiles, and
+- **My Account**: a Passkeys link is added to the account links, and
   customers without a passkey see a one time dismissible invitation banner
   (only when their device actually supports platform passkeys).
 - **Passkeys page**: customers add, rename, and remove their passkeys.
@@ -50,56 +50,41 @@ store first.
    `zc_plugins/` directory.
 2. Admin > Modules > Plugin Manager > Passkey Login > Install.
 3. That is all. The installer creates the tables and configuration group,
-   registers the admin pages, and publishes the storefront page files.
+   and registers the admin pages.
 
-To uninstall, use Plugin Manager. Published files and configuration are
-removed; the data tables are preserved (see [Data](#data)) so customers
-keep their passkeys if you reinstall.
+To upgrade, upload the new version's folder next to the old one and choose
+Upgrade in Plugin Manager.
 
-### Published files
+To uninstall, use Plugin Manager. The configuration is removed; the data
+tables are preserved (see [Data](#data)) so customers keep their passkeys if
+you reinstall.
 
-Three files are copied into the live catalog tree at install time:
+### Files and folders
 
-- `includes/modules/pages/passkey_settings/header_php.php`
-- `includes/languages/english/lang.passkey_settings.php`
-- `includes/templates/<your template>/templates/tpl_passkey_settings_default.php`
+Everything stays inside `zc_plugins/PasskeyLogin/`. Zen Cart loads the
+Passkeys page, its template, and its language files from there, so nothing
+is copied into your store and no extra write permissions are needed.
 
-Because these are published, changes to them ship by REINSTALLING the
-plugin. A bare `zc_plugins` folder swap updates everything else but not
-these three.
+Versions before 1.0.5 copied five files into the store. The upgrade removes
+them, along with the empty French or Japanese language folder they created
+on stores without those languages. A copy you edited is left in place, and
+Plugin Manager tells you which one.
 
-The template file is published into your ACTIVE template's directory. If
-you change your store's template later, reinstall the plugin so it is
-published into the new template's directory.
+### Customizing the page
 
-### Write permissions
+Use Zen Cart's normal override folders, which upgrades and uninstall do not
+touch:
 
-Publishing writes outside the `zc_plugins/` folder, so during install
-(and uninstall) the web server (PHP) user must be able to write to these
-directories under your catalog root:
+- Template: copy
+  `zc_plugins/PasskeyLogin/v1.0.5/catalog/includes/templates/default/templates/tpl_passkey_settings_default.php`
+  to `includes/templates/<your template>/templates/` and edit the copy.
+- Wording: copy the page's `lang.passkey_settings.php` from the plugin's
+  `catalog/includes/languages/<language>/` to
+  `includes/languages/<language>/<your template>/` and edit the copy.
 
-- `includes/modules/pages/` (a `passkey_settings/` folder is created inside it)
-- `includes/languages/english/`
-- `includes/templates/<your template>/templates/`
-
-On most hosts this already works and there is nothing to do. If any file
-cannot be written, the install still completes and Plugin Manager shows a
-caution listing the exact files that need copying, with their source
-paths under `zc_plugins/PasskeyLogin/v1.0.4/publish/`.
-
-If you see that caution, either copy the listed files manually (FTP or
-file manager — safest on shared hosting), or make the three directories
-writable by the web server user and reinstall. For example, on a typical
-Linux host, from the catalog root (substitute your web server user and
-your template directory):
-
-```
-chown www-data:www-data includes/modules/pages includes/languages/english includes/templates/YOUR_TEMPLATE/templates
-```
-
-Uninstalling removes the published files and needs the same write
-access. Anything it cannot remove is inert once the plugin is gone and
-can be deleted manually.
+A copy of the page controller in
+`includes/modules/pages/passkey_settings/` replaces the plugin's own, so it
+would miss later fixes. Remove that folder unless you need it.
 
 ## Works with
 
@@ -116,9 +101,10 @@ can be deleted manually.
   `index.php?main_page=...` directly, so pretty-URL rewriters that drop
   query parameters do not break passkey sign in.
 - **Any template** — no template edits. The login and account
-  enhancements are injected at a core notifier point, all injected UI is
-  self-contained inline styling, and the one published page template can
-  be adapted per template like any Zen Cart page.
+  enhancements are injected at a core notifier point, and all injected UI
+  is self-contained inline styling. On My Account the link joins the
+  existing list of account links on Zen Cart's own templates and on ZCA
+  Bootstrap. A template without such a list gets it at the end of the page.
 - **Your existing sign in options** — passkeys are added alongside
   password login, not instead of it. Customers who never add a passkey
   see no change, and password sign in remains the recovery path for a
@@ -132,14 +118,32 @@ a passkey added on production works on staging and the other way around.
 Stores on multi part TLDs (such as `.co.uk`) must set the Relying Party ID
 override in settings.
 
+A store on a subdomain of a domain you do not own, such as
+`store.example-host.com`, should set the override to its own full host name.
+
+### Which addresses are accepted
+
+Sharing passkeys across a domain does not mean accepting them from anywhere
+on it. Each store accepts a passkey only from its own address (the one in
+`configure.php`), with or without `www`, so another site on the same domain
+cannot pass a customer's sign in through to yours. A Relying Party ID set in
+settings is accepted as an address too.
+
+If customers also reach the same store at other host names of that domain,
+list them under Additional Store Addresses in settings.
+
 ## Data
 
 Four tables, all PRESERVED on uninstall so customers keep their passkeys
 across reinstalls: `passkey_credentials` (public keys only), `passkey_optout`
-(nudge dismissals), `passkey_audit` (event log, pruned after 90 days), and
-`passkey_challenges` (short lived ceremony challenges, pruned automatically).
+(nudge dismissals), `passkey_audit` (event log with the visitor's IP address,
+kept for 90 days), and `passkey_challenges` (short lived ceremony challenges,
+kept for an hour). Older rows are removed automatically as passkeys are used,
+and by the maintenance sweep in the admin console.
 
-## Library
+## License and library
+
+Passkey Login is licensed under the GPL v2, included as [LICENSE](LICENSE).
 
 Server side verification uses the vendored lbuchs/WebAuthn library (MIT,
 license included at `catalog/lib/WebAuthn/LICENSE`).
@@ -148,9 +152,10 @@ license included at `catalog/lib/WebAuthn/LICENSE`).
 
 | Zen Cart | Status |
 | -------- | ------ |
-| 2.2.2 – 2.2.3 | Developed and tested here, including live production use |
-| 2.1.0 – 2.2.1 | Should work — every core API this plugin uses was verified present in the 2.1.0 source (`Customer::login()`, the scripted installer base, the plugin language loaders, the notifier hooks). Not yet tested on a live 2.1.x store; reports welcome |
-| 2.0.x and earlier | Not supported |
+| 2.2.2, 2.2.3 | Developed and tested here, including live production use |
+| 2.1.0, 2.1.1 | Tested on development stores |
+| 2.2.0, 2.2.1 | Should work, not tested separately |
+| 2.0.x and earlier | Not supported, and the installer stops with a message |
 
 ### Customer devices and browsers
 
@@ -185,7 +190,7 @@ the login page shows them nothing new.
 
 All customer facing text lives in the catalog language files and all
 admin console text lives in
-`zc_plugins/PasskeyLogin/v1.0.4/admin/includes/languages/english/extra_definitions/lang.passkey_login_admin.php`.
+`zc_plugins/PasskeyLogin/v1.0.5/admin/includes/languages/english/extra_definitions/lang.passkey_login_admin.php`.
 The English files are the canonical key list. Currently included:
 English, French, Japanese.
 
@@ -218,7 +223,7 @@ guaranteed support or response time.
 
 ## Disclaimer
 
-Provided as-is, without warranty of any kind, under the GPL (see the
-license link above). Authentication touches every customer, so test on a
+Provided as-is, without warranty of any kind, under the GPL (see
+[LICENSE](LICENSE)). Authentication touches every customer, so test on a
 development or staging copy before installing on a live store. You are
 responsible for your own store, its data, and its backups.
