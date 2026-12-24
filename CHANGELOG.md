@@ -3,6 +3,17 @@
 File headers (`@version` / `@updated`) record the release that LAST MODIFIED
 each file, not the current release — same convention as Zen Cart core.
 
+## v1.0.6 (12-24-2026)
+
+- Customers now get a short email when a passkey is added to their account, so that one added by somebody else does not go unnoticed. It comes in English, French and Japanese, and the wording is in the plugin's language files. To switch it off, use the new setting Email the Customer When a Passkey Is Added.
+- Passkeys now work without any setting on a store at an address such as `example.co.uk` or `example.com.au`. Before, such a store had to set the Relying Party ID by hand.
+- Passkeys now work on a store whose address in `configure.php` has capital letters. Chrome and Edge refused them.
+- The admin console now tells you when browsers refuse passkeys for your domain, when Zen Cart sees the address of a proxy instead of the visitor's, so that all customers share the hourly cap, and when the store uses its own copy of the Passkeys page.
+- A login page left open in the background no longer uses up the hourly cap.
+- Upgrade: the messages about edited files left in the store now say what to do. An edited page misses security fixes until its folder is removed, edited wording has to move to another folder, and an edited template keeps working.
+- On Zen Cart 2.0.x the installer now stops with the message that v1.0.5 announced, not with an error page.
+- Uninstall now also removes the access that admin profiles were given to the plugin's two pages.
+
 ## v1.0.5 (12-23-2026)
 
 - My Account: the Passkeys link and the invitation now also appear on the ZCA Bootstrap template. On other templates, the link joins the list that holds the account links, or goes at the end of the page when there is no such list.

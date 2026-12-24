@@ -2,7 +2,7 @@
 
 ![PasskeyLogin](https://socialify.git.ci/CcMarc/PasskeyLogin/image?custom_description=Passwordless+passkey+%28WebAuthn%29+sign+in+for+Zen+Cart&description=1&font=Inter&forks=1&issues=1&language=1&name=1&owner=0&pattern=Signal&pulls=1&stargazers=1&theme=Auto)
 
-[![Version](https://badgen.net/badge/version/v1.0.5/0e8a16)](https://github.com/CcMarc/PasskeyLogin/blob/main/CHANGELOG.md) [![PHP](https://badgen.net/badge/php/8.0%2B/777BB4)](https://www.php.net/)
+[![Version](https://badgen.net/badge/version/v1.0.6/0e8a16)](https://github.com/CcMarc/PasskeyLogin/blob/main/CHANGELOG.md) [![PHP](https://badgen.net/badge/php/8.0%2B/777BB4)](https://www.php.net/)
 [![Zen Cart](https://badgen.net/badge/zen%20cart/2.1.0%2B/F6851F)](https://www.zen-cart.com/)
 [![License](https://badgen.net/badge/license/GPL-2.0/blue)](https://github.com/CcMarc/PasskeyLogin/blob/main/LICENSE)
 [![Last Commit](https://badgen.net/github/last-commit/CcMarc/PasskeyLogin/main)](https://github.com/CcMarc/PasskeyLogin/commits/main)
@@ -26,11 +26,16 @@ an attacker to steal from the store database except a public key.
   customers without a passkey see a one time dismissible invitation banner
   (only when their device actually supports platform passkeys).
 - **Passkeys page**: customers add, rename, and remove their passkeys.
+- **Email**: the customer gets a short email when a passkey is added to
+  their account, so one added by somebody else does not go unnoticed. You
+  can switch it off in settings.
 - **Admin**: a console under Extras with status, per customer lookup and
   removal (for lost or stolen devices), recent activity, a debug log tail,
   and a maintenance sweep. Settings live in Configuration > Passkey Login.
 
 ![The Passkeys page in My Account](images/passkeys-page.png)
+
+![The email a customer gets when a passkey is added](images/email.png)
 
 ![The admin console](images/console.png)
 
@@ -67,8 +72,17 @@ is copied into your store and no extra write permissions are needed.
 
 Versions before 1.0.5 copied five files into the store. The upgrade removes
 them, along with the empty French or Japanese language folder they created
-on stores without those languages. A copy you edited is left in place, and
-Plugin Manager tells you which one.
+on stores without those languages.
+
+A copy you edited is left in place, and Plugin Manager tells you which one:
+
+- An edited template keeps working where it is.
+- Edited wording no longer shows from its old place. Move the file as
+  described under [Customizing the page](#customizing-the-page).
+- An edited page controller, in `includes/modules/pages/passkey_settings/`,
+  replaces the plugin's own page. It lacks the security fixes made since,
+  such as the check of the store's address. Remove that folder unless you
+  need it.
 
 ### Customizing the page
 
@@ -76,11 +90,15 @@ Use Zen Cart's normal override folders, which upgrades and uninstall do not
 touch:
 
 - Template: copy
-  `zc_plugins/PasskeyLogin/v1.0.5/catalog/includes/templates/default/templates/tpl_passkey_settings_default.php`
+  `zc_plugins/PasskeyLogin/v1.0.6/catalog/includes/templates/default/templates/tpl_passkey_settings_default.php`
   to `includes/templates/<your template>/templates/` and edit the copy.
 - Wording: copy the page's `lang.passkey_settings.php` from the plugin's
   `catalog/includes/languages/<language>/` to
-  `includes/languages/<language>/<your template>/` and edit the copy.
+  `includes/languages/<language>/<your template>/` and edit the copy. The
+  text of the email is in the same file.
+- Look of the email: it uses your store's default email template. To give it
+  its own, copy `email/email_template_default.html` to
+  `email/email_template_passkey_added.html` and edit the copy.
 
 A copy of the page controller in
 `includes/modules/pages/passkey_settings/` replaces the plugin's own, so it
@@ -95,8 +113,10 @@ would miss later fixes. Remove that folder unless you need it.
   depth: the nudge never shows in guest sessions, the settings page
   requires a real login, the registration and login endpoints reject the
   guest account server side, and the installer plus the admin sweep
-  delete any guest rows that ever appear. OPC is NOT required — the
-  plugin works the same on stores without it.
+  delete any guest rows that ever appear. A guest who signs in with a
+  passkey in the middle of the checkout continues with their own account
+  and their cart. OPC is NOT required — the plugin works the same on
+  stores without it.
 - **SEO / URL rewriters** — the ceremony endpoints deliberately call
   `index.php?main_page=...` directly, so pretty-URL rewriters that drop
   query parameters do not break passkey sign in.
@@ -115,8 +135,11 @@ would miss later fixes. Remove that folder unless you need it.
 By default the plugin derives the registrable domain from your store URL,
 so `alpha.example.com` and `www.example.com` share `example.com` passkeys:
 a passkey added on production works on staging and the other way around.
-Stores on multi part TLDs (such as `.co.uk`) must set the Relying Party ID
-override in settings.
+
+A store at an address such as `example.co.uk` or `example.com.au` keeps its
+full name, because browsers refuse passkeys for an ending such as `co.uk`.
+For rarer endings the admin console asks your browser, and tells you when
+you have to set the Relying Party ID override in settings.
 
 A store on a subdomain of a domain you do not own, such as
 `store.example-host.com`, should set the override to its own full host name.
@@ -131,6 +154,21 @@ settings is accepted as an address too.
 
 If customers also reach the same store at other host names of that domain,
 list them under Additional Store Addresses in settings.
+
+## Behind a proxy or CDN
+
+Passkey requests are capped at 120 an hour per IP address, and each view of
+the login page uses one. That works when Zen Cart knows the visitor's own
+address. When it sees the address of a proxy instead, all customers share
+one allowance, and once it is used up, the login page stops offering
+passkeys for a while. The admin console shows a note when that is so.
+
+- Zen Cart 2.2.3 and later: list the proxy under `TRUSTED_PROXIES` in both
+  `configure.php` files.
+- Zen Cart 2.1.0 to 2.2.2 take the visitor's address from the
+  `X-Forwarded-For` header. If your proxy does not send it, let the web
+  server restore the address, for example with Apache's `mod_remoteip`.
+- If neither is possible, raise the cap in settings, or set it to 0.
 
 ## Data
 
@@ -155,7 +193,7 @@ license included at `catalog/lib/WebAuthn/LICENSE`).
 | 2.2.2, 2.2.3 | Developed and tested here, including live production use |
 | 2.1.0, 2.1.1 | Tested on development stores |
 | 2.2.0, 2.2.1 | Should work, not tested separately |
-| 2.0.x and earlier | Not supported, and the installer stops with a message |
+| 2.0.x and earlier | Not supported. On 2.0.x the installer stops with a message |
 
 ### Customer devices and browsers
 
@@ -190,7 +228,7 @@ the login page shows them nothing new.
 
 All customer facing text lives in the catalog language files and all
 admin console text lives in
-`zc_plugins/PasskeyLogin/v1.0.5/admin/includes/languages/english/extra_definitions/lang.passkey_login_admin.php`.
+`zc_plugins/PasskeyLogin/v1.0.6/admin/includes/languages/english/extra_definitions/lang.passkey_login_admin.php`.
 The English files are the canonical key list. Currently included:
 English, French, Japanese.
 
