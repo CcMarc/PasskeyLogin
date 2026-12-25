@@ -6,8 +6,8 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     GNU General Public License (GPL) - https://www.zen-cart.com/license/2_0.txt
- * @version     1.0.6
- * @updated     12-24-2026
+ * @version     1.0.7
+ * @updated     12-25-2026
  * @github      https://github.com/CcMarc/PasskeyLogin
  */
 // Controller for the passkey_settings page: the settings UI for logged-in
@@ -269,7 +269,7 @@ if ($action === 'ajax_login_verify') {
 
     PasskeyLoginService::audit('login_verify_ok', $customersId);
     PasskeyLoginService::debug(['event' => 'login_ok', 'customers_id' => $customersId]);
-    pkl_json_exit(['ok' => true, 'redirect' => $redirect]);
+    pkl_json_exit(['ok' => true, 'redirect' => str_replace('&amp;', '&', $redirect)]);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -304,7 +304,7 @@ if ($action === 'ajax_reg_options') {
     PasskeyLoginService::audit('reg_options', $pkl_customer_id);
     try {
         $email = (string)($_SESSION['customers_email_address'] ?? '');
-        $display = trim((string)($_SESSION['customer_first_name'] ?? '') . ' ' . (string)($_SESSION['customer_last_name'] ?? ''));
+        $display = PasskeyLoginService::plainText(trim((string)($_SESSION['customer_first_name'] ?? '') . ' ' . (string)($_SESSION['customer_last_name'] ?? '')));
         $display = preg_replace('/[\x00-\x1F\x7F]/u', '', $display);
         if (!is_string($display) || trim($display) === '') $display = $email;
         $display = trim((string)$display);

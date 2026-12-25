@@ -6,8 +6,8 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     GNU General Public License (GPL) - https://www.zen-cart.com/license/2_0.txt
- * @version     1.0.6
- * @updated     12-24-2026
+ * @version     1.0.7
+ * @updated     12-25-2026
  * @github      https://github.com/CcMarc/PasskeyLogin
  */
 // Injects the conditional UI passkey script on the login page and the
@@ -75,6 +75,12 @@ class zcObserverPasskeyLogin extends base
     /* Login page: conditional UI (passkey inside the email autofill)      */
     /* ------------------------------------------------------------------ */
 
+    // The page swaps its challenge after four minutes, while it is in view. That
+    // would also close a passkey box that is open, and the page is not told
+    // about one. So it waits while there may be one: for four minutes after the
+    // page lost the focus, for a moment after the focus is back (the answer
+    // arrives then), and for a minute after the email field was used, because
+    // on a phone the page may keep the focus.
     protected function emitConditionalLogin(): void
     {
         $token = $_SESSION['securityToken'] ?? '';
@@ -96,25 +102,21 @@ class zcObserverPasskeyLogin extends base
             . 'if(!ok)return;' . "\n"
             . 'var em=document.getElementById("login-email-address")||document.querySelector("input[name=\"email_address\"]");' . "\n"
             . 'if(em)em.setAttribute("autocomplete","username webauthn");' . "\n"
-            . 'var pklArmed=false;' . "\n"
+            . 'var ac=null,asked=0,waiting=false,timer=0,left=0,back=0,used=0;' . "\n"
             . 'function pklArm(){' . "\n"
-            . 'if(pklArmed)return;' . "\n"
-            . 'pklArmed=true;' . "\n"
-            . 'var ac=(typeof AbortController==="function")?new AbortController():null;' . "\n"
-            . 'function renew(){' . "\n"
-            . 'if(document.hidden){document.addEventListener("visibilitychange",renew,{once:true});return;}' . "\n"
-            . 'pklArmed=false;if(ac){try{ac.abort();}catch(x){}}pklArm();' . "\n"
-            . '}' . "\n"
-            . 'var timer=setTimeout(renew,240000);' . "\n"
+            . 'if(ac){try{ac.abort();}catch(x){}}' . "\n"
+            . 'var own=ac=(typeof AbortController==="function")?new AbortController():null;' . "\n"
+            . 'asked=Date.now();waiting=false;' . "\n"
             . 'pklPost(oUrl,{securityToken:tok}).then(function(d){' . "\n"
-            . 'if(!d||!d.ok||!d.getArgs){if(timer)clearTimeout(timer);pklArmed=true;return null;}' . "\n"
+            . 'if(!d||!d.ok||!d.getArgs){pklStop();return null;}' . "\n"
             . 'pklToBuf(d.getArgs);' . "\n"
             . 'd.getArgs.mediation="conditional";' . "\n"
-            . 'if(ac)d.getArgs.signal=ac.signal;' . "\n"
+            . 'if(own)d.getArgs.signal=own.signal;' . "\n"
+            . 'waiting=true;' . "\n"
             . 'return navigator.credentials.get(d.getArgs);' . "\n"
             . '}).then(function(cred){' . "\n"
             . 'if(!cred)return;' . "\n"
-            . 'if(timer)clearTimeout(timer);' . "\n"
+            . 'pklStop();' . "\n"
             . 'var a={id:cred.rawId?pklB64(cred.rawId):null,' . "\n"
             . 'clientDataJSON:pklB64(cred.response.clientDataJSON),' . "\n"
             . 'authenticatorData:pklB64(cred.response.authenticatorData),' . "\n"
@@ -125,10 +127,28 @@ class zcObserverPasskeyLogin extends base
             . 'else{pklLoginMsg(v&&v.error?v.error:loginErr);}' . "\n"
             . '});' . "\n"
             . '}).catch(function(e){' . "\n"
+            . 'if(own===ac)waiting=false;' . "\n"
             . 'if(e&&(e.name==="AbortError"||e.name==="NotAllowedError"))return;' . "\n"
             . 'console.log("PasskeyLogin conditional UI error",e&&e.name?e.name:"error");' . "\n"
             . '});' . "\n"
             . '}' . "\n"
+            . 'function pklStop(){asked=0;clearInterval(timer);}' . "\n"
+            . 'function pklRenew(){' . "\n"
+            . 'var now=Date.now(),age=now-asked;' . "\n"
+            . 'if(!asked||age<240000||document.hidden)return;' . "\n"
+            . 'if(waiting&&age<600000){' . "\n"
+            . 'if(left>back?now-left<240000:now-back<5000&&back-left<240000)return;' . "\n"
+            . 'if(now-used<60000&&age<420000)return;' . "\n"
+            . '}' . "\n"
+            . 'pklArm();' . "\n"
+            . '}' . "\n"
+            . 'function pklLeft(){left=Date.now();}' . "\n"
+            . 'function pklBack(){back=Date.now();pklRenew();}' . "\n"
+            . 'window.addEventListener("blur",pklLeft);' . "\n"
+            . 'window.addEventListener("focus",pklBack);' . "\n"
+            . 'document.addEventListener("visibilitychange",function(){if(document.hidden){pklLeft();}else{pklBack();}});' . "\n"
+            . 'if(em)["pointerdown","keydown"].forEach(function(n){em.addEventListener(n,function(){used=Date.now();});});' . "\n"
+            . 'timer=setInterval(pklRenew,1000);' . "\n"
             . 'pklArm();' . "\n"
             . '});' . "\n"
             . '})();</script>';
