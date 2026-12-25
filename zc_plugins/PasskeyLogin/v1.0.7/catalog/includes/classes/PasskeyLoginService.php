@@ -6,8 +6,8 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     GNU General Public License (GPL) - https://www.zen-cart.com/license/2_0.txt
- * @version     1.0.6
- * @updated     12-24-2026
+ * @version     1.0.7
+ * @updated     12-25-2026
  * @github      https://github.com/CcMarc/PasskeyLogin
  */
 // Shared service layer used by the observer, the passkey_settings page,
@@ -31,10 +31,54 @@ if (!function_exists('pkl_is_available')) {
 
 class PasskeyLoginService
 {
-    // Second-level names that a country gives out to everybody, as in
-    // example.co.uk. Browsers refuse a passkey for such an ending. Rarer ones
-    // are not listed: the admin console asks the browser about those.
-    protected const SHARED_ENDINGS = '/^(?:(?:ac|co|com|edu|gov|net|org)\.[a-z]{2}|(?:go|ne|or)\.(?:jp|kr)|(?:ltd|me|plc)\.uk)$/';
+    // Endings that everybody can register a name under, as in example.co.uk:
+    // the first part, and the countries that have it. Browsers refuse a passkey
+    // for them. From publicsuffix.org, the list that browsers use, as of
+    // December 2026. Rarer endings are not here: the admin console asks the
+    // browser about those.
+    protected const SHARED_ENDINGS = [
+        'ac' => 'ae at bd be bw ci ck cn cr cy eg er fj fk gn id il im in ir jm jp ke kr lk ls ma me ml mm mu mw '
+            . 'mz ni np nz pa pg pk pr rs ru rw se sz th tz ug uk vn zm zw',
+        'co' => 'ae ag am ao at az bb bd bi bj bn bw bz ca ci ck cl cm cr cv cz de dk dm er fk fo gg gl gy hu id '
+            . 'il im in io ir it je jm jp ke kr lc ls ma me mg mm mu mw mz na ni nl no np nz om pg pl pn ro rs '
+            . 'rw ss st sz th tj tm tt tz ua ug uk us uz ve vi zm zw',
+        'com' => 'ac af ag ai al am ar au aw az ba bb bd bh bi bj bm bn bo br bs bt by bz ci ck cm cn co cu cv cw '
+            . 'cy de dm do dz ec ee eg er es et fj fk fm fo fr ge gh gi gl gn gp gr gt gu gy hk hn hr ht im in '
+            . 'io iq jm jo kg kh ki km kp kw ky kz la lb lc lk lr lv ly mg mk ml mm mo ms mt mu mv mw mx my na '
+            . 'nf ng ni np nr om pa pe pf pg ph pk pl pr ps pt py qa re ro ru sa sb sc sd se sg sh sl sn so ss '
+            . 'st sv sy tj tm tn to tr tt tw ua ug uy uz vc ve vi vn vu ws ye zm',
+        'edu' => 'ac af al ao ar au az ba bb bd bh bi bj bm bn bo br bs bt bz ci ck cn co cu cv cw dm do dz ec ee '
+            . 'eg er es et fj fk fm gd ge gh gi gl gn gp gr gt gu gy hk hn ht in io iq it jm jo kg kh ki km kn '
+            . 'kp kw ky kz la lb lc lk lr ls lv ly me mg mk ml mm mn mo ms mt mv mw mx my mz ng ni np nr om pa '
+            . 'pe pf pg ph pk pl pn pr ps pt py qa rs ru sa sb sc sd sg sl sn so ss st sv sy tj tm to tr tt tw '
+            . 'ua ug uy vc ve vg vn vu ws ye zm',
+        'go' => 'ci ck cr er fk id it jm jp ke kr mm np pg th tj tz ug',
+        'gov' => 'ac ae af al ao ar as au az ba bb bd bf bh bm bn br bs bt bw by bz cd ck cl cm cn co cx cy cz de '
+            . 'dm do dz ec ee eg er et fj fk gd ge gh gi gn gr gu gy hk ie il in io iq ir it jm jo kg kh ki km '
+            . 'kn kp kw kz la lb lc lk lr ls lt lv ly ma me mg mk ml mm mn mo mr ms mu mv mw my mz na ng nl np '
+            . 'nr om pg ph pk pl pn pr ps pt pw py qa rs ru rw sa sb sc sd sg sh sl so ss sx sy tj tl tm tn to '
+            . 'tr tt tw ua ug uk vc ve vn ws ye zm zw',
+        'ltd' => 'ck cy er fk gi hk jm lk mm ng np pg ua uk',
+        'me' => 'bw ck eg er fk in it jm ke kr mm np pg so ss tz uk us',
+        'ne' => 'ck er fk jm jp ke kr mm np pg tz ug us',
+        'net' => 'ac ae af ag ai al am ar au az ba bb bd bh bj bm bn bo br bs bt bw bz ci ck cm cn co cu cv cw cy '
+            . 'dm do dz ec eg er et fj fk fm ge gg gh gl gn gp gr gt gu gy hk hn ht id il im in io iq ir je jm '
+            . 'jo kg kh ki kn kw ky kz la lb lc lk lr ls lv ly ma me mk ml mm mo ms mt mu mv mw mx my mz na nf '
+            . 'ng ni np nr nz om pa pe pg ph pk pl pn pr ps pt py qa ru rw sa sb sc sd sg sh sl so ss st sy th '
+            . 'tj tm tn to tr tt tw ua uk uy uz vc ve vi vn vu ws ye zm',
+        'or' => 'at bi ci ck cr er fk id it jm jp ke kr mm mu np pg th tz ug us',
+        'org' => 'ac ae af ag ai al am ao ar au az ba bb bd bh bi bj bm bn bo br bs bt bw bz ci ck cn co cu cv cw '
+            . 'cy dm do dz ec ee eg er es et fj fk fm ge gg gh gi gl gn gp gr gt gu gy hk hn ht hu il im in io '
+            . 'iq ir je jm jo kg kh ki km kn kp kw ky kz la lb lc lk lr ls lv ly ma me mg mk ml mm mn mo ms mt '
+            . 'mu mv mw mx my mz na ng ni np nr nz om pa pe pf pg ph pk pl pn pr ps pt py qa ro rs ru rw sa sb '
+            . 'sc sd se sg sh sk sl sn so ss st sv sy sz tj tm tn to tr tt tw ua ug uk uy uz vc ve vi vn vu ws '
+            . 'ye yt zm zw',
+        'plc' => 'ck er fk jm ly mm ng np pg uk',
+    ];
+
+    // How long a challenge is accepted. The login page asks for a new one after
+    // four minutes, so a sign-in that starts just before still has time.
+    protected const CHALLENGE_SECONDS = 600;
 
     protected static $libLoaded = false;
     protected static $tablesChecked = null;
@@ -95,7 +139,7 @@ class PasskeyLoginService
     {
         self::loadLib();
         $rpName = (defined('PKL_RP_NAME') && PKL_RP_NAME !== '') ? PKL_RP_NAME : (defined('STORE_NAME') ? STORE_NAME : 'Store');
-        return new \lbuchs\WebAuthn\WebAuthn($rpName, self::rpId(), ['none']);
+        return new \lbuchs\WebAuthn\WebAuthn(self::plainText($rpName), self::rpId(), ['none']);
     }
 
     /**
@@ -113,7 +157,13 @@ class PasskeyLoginService
         if ($host === '') return 'localhost';
         if (substr_count($host, '.') < 2) return $host;
         $parent = substr($host, strpos($host, '.') + 1);
-        return preg_match(self::SHARED_ENDINGS, $parent) ? $host : $parent;
+        return self::isSharedEnding($parent) ? $host : $parent;
+    }
+
+    protected static function isSharedEnding(string $domain): bool
+    {
+        [$name, $country] = array_pad(explode('.', $domain, 2), 2, '');
+        return in_array($country, explode(' ', self::SHARED_ENDINGS[$name] ?? '-'), true);
     }
 
     /** The storefront's host name. In the admin, HTTP_SERVER is the admin's own address. */
@@ -133,7 +183,7 @@ class PasskeyLoginService
         $rpId = self::rpId();
         $host = self::storeHost();
         if ($rpId === $host) return false;
-        return substr($host, -strlen($rpId) - 1) !== '.' . $rpId || preg_match(self::SHARED_ENDINGS, $rpId);
+        return substr($host, -strlen($rpId) - 1) !== '.' . $rpId || self::isSharedEnding($rpId);
     }
 
     /**
@@ -225,7 +275,7 @@ class PasskeyLoginService
     // between the options call and the verify call. That exact race broke
     // registration on a live store. Rows in passkey_challenges are keyed
     // by session id and purpose, capped at five per pair, expire after
-    // five minutes, and single use is enforced atomically by the DELETE
+    // ten minutes, and single use is enforced atomically by the DELETE
     // of the matched row.
 
     protected static function sessionKey(): string
@@ -248,7 +298,7 @@ class PasskeyLoginService
         $db->Execute("DELETE FROM " . TABLE_PASSKEY_CHALLENGES . "
                       WHERE session_id = '" . zen_db_input($sid) . "'
                       AND purpose = '" . zen_db_input($purpose) . "'
-                      AND date_added < DATE_SUB(now(), INTERVAL 300 SECOND)");
+                      AND date_added < DATE_SUB(now(), INTERVAL " . self::CHALLENGE_SECONDS . " SECOND)");
         $r = $db->Execute("SELECT challenge_id FROM " . TABLE_PASSKEY_CHALLENGES . "
                            WHERE session_id = '" . zen_db_input($sid) . "'
                            AND purpose = '" . zen_db_input($purpose) . "'
@@ -314,7 +364,7 @@ class PasskeyLoginService
         $r = $db->Execute("SELECT challenge_id, challenge_hex, date_added FROM " . TABLE_PASSKEY_CHALLENGES . "
                            WHERE session_id = '" . zen_db_input($sid) . "'
                            AND purpose = '" . zen_db_input($purpose) . "'
-                           AND date_added > DATE_SUB(now(), INTERVAL 300 SECOND)
+                           AND date_added > DATE_SUB(now(), INTERVAL " . self::CHALLENGE_SECONDS . " SECOND)
                            ORDER BY challenge_id ASC");
         $rows = [];
         while (!$r->EOF) { $rows[] = $r->fields; $r->MoveNext(); }
@@ -603,28 +653,30 @@ class PasskeyLoginService
                                       FROM " . TABLE_CUSTOMERS . "
                                       WHERE customers_id = " . (int)$customersId . " LIMIT 1");
             if (!$customer->EOF) {
-                $name = trim($customer->fields['customers_firstname'] . ' ' . $customer->fields['customers_lastname']);
+                $name = self::plainText(trim($customer->fields['customers_firstname'] . ' ' . $customer->fields['customers_lastname']));
+                $store = self::plainText(STORE_NAME);
                 $link = zen_href_link(FILENAME_PASSKEY_SETTINGS, '', 'SSL', false);
                 $paragraphs = [
                     sprintf(self::text('PKL_EMAIL_ADDED_GREETING', 'Hello %s,'), $name),
-                    sprintf(self::text('PKL_EMAIL_ADDED_TEXT', 'A passkey was added to your account at %1$s: %2$s. It signs you in without your password. If you added it, there is nothing to do.'), STORE_NAME, $label),
+                    sprintf(self::text('PKL_EMAIL_ADDED_TEXT', 'A passkey was added to your account at %1$s: %2$s. It signs you in without your password. If you added it, there is nothing to do.'), $store, $label),
                     self::text('PKL_EMAIL_ADDED_WARNING', 'If you did not add it, please sign in, remove it on the Passkeys page, and then change your password. A new password alone does not stop a passkey. If you cannot sign in, please contact us.'),
                 ];
+                $subject = sprintf(self::text('PKL_EMAIL_ADDED_SUBJECT', 'A passkey was added to your account at %s'), $store);
+                $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, CHARSET);
                 $html = '';
                 foreach ($paragraphs as $paragraph) {
-                    $html .= '<p>' . htmlspecialchars($paragraph, ENT_QUOTES | ENT_SUBSTITUTE, CHARSET) . "</p>\n";
+                    $html .= '<p>' . $escape($paragraph) . "</p>\n";
                 }
-                $linkText = htmlspecialchars(self::text('PKL_EMAIL_ADDED_LINK', 'Open the Passkeys page'), ENT_QUOTES | ENT_SUBSTITUTE, CHARSET);
-                $html .= '<p><a href="' . $link . '">' . $linkText . '</a></p>';
+                $html .= '<p><a href="' . $link . '">' . $escape(self::text('PKL_EMAIL_ADDED_LINK', 'Open the Passkeys page')) . '</a></p>';
 
                 zen_mail(
                     $name,
                     $customer->fields['customers_email_address'],
-                    sprintf(self::text('PKL_EMAIL_ADDED_SUBJECT', 'A passkey was added to your account at %s'), STORE_NAME),
+                    $subject,
                     implode("\n\n", $paragraphs) . "\n\n" . str_replace('&amp;', '&', $link),
-                    STORE_NAME,
+                    $store,
                     EMAIL_FROM,
-                    ['EMAIL_MESSAGE_HTML' => $html],
+                    ['EMAIL_SUBJECT' => $escape($subject), 'EMAIL_MESSAGE_HTML' => $html],
                     'passkey_added'
                 );
             }
@@ -632,6 +684,15 @@ class PasskeyLoginService
             self::debug(['event' => 'email_error', 'customers_id' => $customersId, 'msg' => $e->getMessage()]);
         }
         ob_end_clean();
+    }
+
+    /**
+     * A name as people write it. Before 2.2.3, Zen Cart saves a setting or a
+     * name that is edited in the admin with &amp; for &.
+     */
+    public static function plainText(string $text): string
+    {
+        return htmlspecialchars_decode($text, ENT_QUOTES);
     }
 
     /** A text from the language files, or the English one if a store's own copy lacks it. */

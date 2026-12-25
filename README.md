@@ -2,7 +2,7 @@
 
 ![PasskeyLogin](https://socialify.git.ci/CcMarc/PasskeyLogin/image?custom_description=Passwordless+passkey+%28WebAuthn%29+sign+in+for+Zen+Cart&description=1&font=Inter&forks=1&issues=1&language=1&name=1&owner=0&pattern=Signal&pulls=1&stargazers=1&theme=Auto)
 
-[![Version](https://badgen.net/badge/version/v1.0.6/0e8a16)](https://github.com/CcMarc/PasskeyLogin/blob/main/CHANGELOG.md) [![PHP](https://badgen.net/badge/php/8.0%2B/777BB4)](https://www.php.net/)
+[![Version](https://badgen.net/badge/version/v1.0.7/0e8a16)](https://github.com/CcMarc/PasskeyLogin/blob/main/CHANGELOG.md) [![PHP](https://badgen.net/badge/php/8.0%2B/777BB4)](https://www.php.net/)
 [![Zen Cart](https://badgen.net/badge/zen%20cart/2.1.0%2B/F6851F)](https://www.zen-cart.com/)
 [![License](https://badgen.net/badge/license/GPL-2.0/blue)](https://github.com/CcMarc/PasskeyLogin/blob/main/LICENSE)
 [![Last Commit](https://badgen.net/github/last-commit/CcMarc/PasskeyLogin/main)](https://github.com/CcMarc/PasskeyLogin/commits/main)
@@ -90,7 +90,7 @@ Use Zen Cart's normal override folders, which upgrades and uninstall do not
 touch:
 
 - Template: copy
-  `zc_plugins/PasskeyLogin/v1.0.6/catalog/includes/templates/default/templates/tpl_passkey_settings_default.php`
+  `zc_plugins/PasskeyLogin/v1.0.7/catalog/includes/templates/default/templates/tpl_passkey_settings_default.php`
   to `includes/templates/<your template>/templates/` and edit the copy.
 - Wording: copy the page's `lang.passkey_settings.php` from the plugin's
   `catalog/includes/languages/<language>/` to
@@ -175,9 +175,10 @@ passkeys for a while. The admin console shows a note when that is so.
 Four tables, all PRESERVED on uninstall so customers keep their passkeys
 across reinstalls: `passkey_credentials` (public keys only), `passkey_optout`
 (nudge dismissals), `passkey_audit` (event log with the visitor's IP address,
-kept for 90 days), and `passkey_challenges` (short lived ceremony challenges,
-kept for an hour). Older rows are removed automatically as passkeys are used,
-and by the maintenance sweep in the admin console.
+kept for 90 days), and `passkey_challenges` (ceremony challenges, each accepted
+once and for ten minutes, kept for an hour). Older rows are removed
+automatically as passkeys are used, and by the maintenance sweep in the admin
+console.
 
 ## License and library
 
@@ -228,7 +229,7 @@ the login page shows them nothing new.
 
 All customer facing text lives in the catalog language files and all
 admin console text lives in
-`zc_plugins/PasskeyLogin/v1.0.6/admin/includes/languages/english/extra_definitions/lang.passkey_login_admin.php`.
+`zc_plugins/PasskeyLogin/v1.0.7/admin/includes/languages/english/extra_definitions/lang.passkey_login_admin.php`.
 The English files are the canonical key list. Currently included:
 English, French, Japanese.
 

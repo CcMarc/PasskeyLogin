@@ -3,6 +3,15 @@
 File headers (`@version` / `@updated`) record the release that LAST MODIFIED
 each file, not the current release — same convention as Zen Cart core.
 
+## v1.0.7 (12-25-2026)
+
+- The login page no longer closes a passkey box that is open. It renews its request every four minutes, and that cut off a customer who was in the middle of a sign in at that moment, for example with a passkey on a phone. Now the renewal waits, and the store accepts a sign in for ten minutes instead of five, as the WebAuthn standard recommends.
+- Fixed: v1.0.6 took a few ordinary domains, such as `net.de` and `com.eu`, for shared endings like `co.uk`. A store at the www address of such a domain got a new Relying Party ID, so the passkeys its customers had saved stopped working. The list now follows publicsuffix.org, and these stores get their earlier ID back. If you entered that ID under Relying Party ID Override, it can stay there. A passkey that was added to such a store with v1.0.6 has to be added again.
+- Passkeys now work without any setting at more shared endings, such as `or.at`.
+- A store or customer name with an `&` now shows correctly in the email about a new passkey and in the browser's passkey box. Zen Cart 2.1.0 to 2.2.2 save such a name with `&amp;`, and customers saw that.
+- After a sign in with a passkey, the browser's address no longer shows `&amp;` in place of `&`.
+- The manifest names the oldest Zen Cart version, for the check that Zen Cart 3.0.0 adds.
+
 ## v1.0.6 (12-24-2026)
 
 - Customers now get a short email when a passkey is added to their account, so that one added by somebody else does not go unnoticed. It comes in English, French and Japanese, and the wording is in the plugin's language files. To switch it off, use the new setting Email the Customer When a Passkey Is Added.
