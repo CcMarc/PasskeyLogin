@@ -6,8 +6,8 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     GNU General Public License (GPL) - https://www.zen-cart.com/license/2_0.txt
- * @version     1.0.7
- * @updated     12-25-2026
+ * @version     1.0.8
+ * @updated     12-26-2026
  * @github      https://github.com/CcMarc/PasskeyLogin
  */
 // Injects the conditional UI passkey script on the login page and the
@@ -81,6 +81,9 @@ class zcObserverPasskeyLogin extends base
     // page lost the focus, for a moment after the focus is back (the answer
     // arrives then), and for a minute after the email field was used, because
     // on a phone the page may keep the focus.
+    //
+    // After a refused sign-in the page offers passkeys again, five times at most,
+    // in case a password manager answers by itself.
     protected function emitConditionalLogin(): void
     {
         $token = $_SESSION['securityToken'] ?? '';
@@ -102,7 +105,7 @@ class zcObserverPasskeyLogin extends base
             . 'if(!ok)return;' . "\n"
             . 'var em=document.getElementById("login-email-address")||document.querySelector("input[name=\"email_address\"]");' . "\n"
             . 'if(em)em.setAttribute("autocomplete","username webauthn");' . "\n"
-            . 'var ac=null,asked=0,waiting=false,timer=0,left=0,back=0,used=0;' . "\n"
+            . 'var ac=null,asked=0,waiting=false,timer=0,left=0,back=0,used=0,refused=0;' . "\n"
             . 'function pklArm(){' . "\n"
             . 'if(ac){try{ac.abort();}catch(x){}}' . "\n"
             . 'var own=ac=(typeof AbortController==="function")?new AbortController():null;' . "\n"
@@ -124,8 +127,8 @@ class zcObserverPasskeyLogin extends base
             . 'userHandle:cred.response.userHandle?pklB64(cred.response.userHandle):null};' . "\n"
             . 'pklPost(vUrl,{securityToken:tok,assertion:JSON.stringify(a)}).then(function(v){' . "\n"
             . 'if(v&&v.ok&&v.redirect){window.location.href=v.redirect;}' . "\n"
-            . 'else{pklLoginMsg(v&&v.error?v.error:loginErr);}' . "\n"
-            . '});' . "\n"
+            . 'else{pklRefused(v&&v.error);}' . "\n"
+            . '},function(){pklRefused();});' . "\n"
             . '}).catch(function(e){' . "\n"
             . 'if(own===ac)waiting=false;' . "\n"
             . 'if(e&&(e.name==="AbortError"||e.name==="NotAllowedError"))return;' . "\n"
@@ -133,6 +136,8 @@ class zcObserverPasskeyLogin extends base
             . '});' . "\n"
             . '}' . "\n"
             . 'function pklStop(){asked=0;clearInterval(timer);}' . "\n"
+            . 'function pklStart(){clearInterval(timer);timer=setInterval(pklRenew,1000);pklArm();}' . "\n"
+            . 'function pklRefused(text){pklLoginMsg(text||loginErr);if(refused++<5)pklStart();}' . "\n"
             . 'function pklRenew(){' . "\n"
             . 'var now=Date.now(),age=now-asked;' . "\n"
             . 'if(!asked||age<240000||document.hidden)return;' . "\n"
@@ -148,8 +153,7 @@ class zcObserverPasskeyLogin extends base
             . 'window.addEventListener("focus",pklBack);' . "\n"
             . 'document.addEventListener("visibilitychange",function(){if(document.hidden){pklLeft();}else{pklBack();}});' . "\n"
             . 'if(em)["pointerdown","keydown"].forEach(function(n){em.addEventListener(n,function(){used=Date.now();});});' . "\n"
-            . 'timer=setInterval(pklRenew,1000);' . "\n"
-            . 'pklArm();' . "\n"
+            . 'pklStart();' . "\n"
             . '});' . "\n"
             . '})();</script>';
 
