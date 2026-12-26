@@ -3,9 +3,16 @@
 File headers (`@version` / `@updated`) record the release that LAST MODIFIED
 each file, not the current release — same convention as Zen Cart core.
 
+## v1.0.8 (12-26-2026)
+
+- Fixed: passkeys did not work with v1.0.7 on a store at a South African address without `www`, such as `example.co.za`. Its Relying Party ID was `co.za`, which browsers refuse. The store gets its own name back, and passkeys that customers saved with v1.0.6 work again. If you entered your domain under Relying Party ID Override, it can stay there. The list now has every country that publicsuffix.org names for these endings.
+- After a passkey sign in that was refused, the login page offers passkeys again. Before, the customer had to reload the page.
+- When the answer to a passkey sign in is lost on the way, the customer now sees the usual message.
+- An email template of your own that shows the customer's or the store's name gets it with special characters escaped.
+
 ## v1.0.7 (12-25-2026)
 
-- The login page no longer closes a passkey box that is open. It renews its request every four minutes, and that cut off a customer who was in the middle of a sign in at that moment, for example with a passkey on a phone. Now the renewal waits, and the store accepts a sign in for ten minutes instead of five, as the WebAuthn standard recommends.
+- In most cases the login page no longer closes a passkey box that is open. It renews its request every four minutes, and that cut off a customer who was in the middle of a sign in at that moment, for example with a passkey on a phone. Now the renewal waits, and the store accepts a sign in for ten minutes instead of five, as the WebAuthn standard recommends.
 - Fixed: v1.0.6 took a few ordinary domains, such as `net.de` and `com.eu`, for shared endings like `co.uk`. A store at the www address of such a domain got a new Relying Party ID, so the passkeys its customers had saved stopped working. The list now follows publicsuffix.org, and these stores get their earlier ID back. If you entered that ID under Relying Party ID Override, it can stay there. A passkey that was added to such a store with v1.0.6 has to be added again.
 - Passkeys now work without any setting at more shared endings, such as `or.at`.
 - A store or customer name with an `&` now shows correctly in the email about a new passkey and in the browser's passkey box. Zen Cart 2.1.0 to 2.2.2 save such a name with `&amp;`, and customers saw that.

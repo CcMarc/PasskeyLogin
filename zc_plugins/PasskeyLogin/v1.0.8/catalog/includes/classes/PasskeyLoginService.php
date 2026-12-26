@@ -6,8 +6,8 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     GNU General Public License (GPL) - https://www.zen-cart.com/license/2_0.txt
- * @version     1.0.7
- * @updated     12-25-2026
+ * @version     1.0.8
+ * @updated     12-26-2026
  * @github      https://github.com/CcMarc/PasskeyLogin
  */
 // Shared service layer used by the observer, the passkey_settings page,
@@ -38,10 +38,10 @@ class PasskeyLoginService
     // browser about those.
     protected const SHARED_ENDINGS = [
         'ac' => 'ae at bd be bw ci ck cn cr cy eg er fj fk gn id il im in ir jm jp ke kr lk ls ma me ml mm mu mw '
-            . 'mz ni np nz pa pg pk pr rs ru rw se sz th tz ug uk vn zm zw',
+            . 'mz ni np nz pa pg pk pr rs ru rw se sz th tz ug uk vn za zm zw',
         'co' => 'ae ag am ao at az bb bd bi bj bn bw bz ca ci ck cl cm cr cv cz de dk dm er fk fo gg gl gy hu id '
             . 'il im in io ir it je jm jp ke kr lc ls ma me mg mm mu mw mz na ni nl no np nz om pg pl pn ro rs '
-            . 'rw ss st sz th tj tm tt tz ua ug uk us uz ve vi zm zw',
+            . 'rw ss st sz th tj tm tt tz ua ug uk us uz ve vi za zm zw',
         'com' => 'ac af ag ai al am ar au aw az ba bb bd bh bi bj bm bn bo br bs bt by bz ci ck cm cn co cu cv cw '
             . 'cy de dm do dz ec ee eg er es et fj fk fm fo fr ge gh gi gl gn gp gr gt gu gy hk hn hr ht im in '
             . 'io iq jm jo kg kh ki km kp kw ky kz la lb lc lk lr lv ly mg mk ml mm mo ms mt mu mv mw mx my na '
@@ -51,13 +51,13 @@ class PasskeyLoginService
             . 'eg er es et fj fk fm gd ge gh gi gl gn gp gr gt gu gy hk hn ht in io iq it jm jo kg kh ki km kn '
             . 'kp kw ky kz la lb lc lk lr ls lv ly me mg mk ml mm mn mo ms mt mv mw mx my mz ng ni np nr om pa '
             . 'pe pf pg ph pk pl pn pr ps pt py qa rs ru sa sb sc sd sg sl sn so ss st sv sy tj tm to tr tt tw '
-            . 'ua ug uy vc ve vg vn vu ws ye zm',
+            . 'ua ug uy vc ve vg vn vu ws ye za zm',
         'go' => 'ci ck cr er fk id it jm jp ke kr mm np pg th tj tz ug',
         'gov' => 'ac ae af al ao ar as au az ba bb bd bf bh bm bn br bs bt bw by bz cd ck cl cm cn co cx cy cz de '
             . 'dm do dz ec ee eg er et fj fk gd ge gh gi gn gr gu gy hk ie il in io iq ir it jm jo kg kh ki km '
             . 'kn kp kw kz la lb lc lk lr ls lt lv ly ma me mg mk ml mm mn mo mr ms mu mv mw my mz na ng nl np '
             . 'nr om pg ph pk pl pn pr ps pt pw py qa rs ru rw sa sb sc sd sg sh sl so ss sx sy tj tl tm tn to '
-            . 'tr tt tw ua ug uk vc ve vn ws ye zm zw',
+            . 'tr tt tw ua ug uk vc ve vn ws ye za zm zw',
         'ltd' => 'ck cy er fk gi hk jm lk mm ng np pg ua uk',
         'me' => 'bw ck eg er fk in it jm ke kr mm np pg so ss tz uk us',
         'ne' => 'ck er fk jm jp ke kr mm np pg tz ug us',
@@ -65,14 +65,14 @@ class PasskeyLoginService
             . 'dm do dz ec eg er et fj fk fm ge gg gh gl gn gp gr gt gu gy hk hn ht id il im in io iq ir je jm '
             . 'jo kg kh ki kn kw ky kz la lb lc lk lr ls lv ly ma me mk ml mm mo ms mt mu mv mw mx my mz na nf '
             . 'ng ni np nr nz om pa pe pg ph pk pl pn pr ps pt py qa ru rw sa sb sc sd sg sh sl so ss st sy th '
-            . 'tj tm tn to tr tt tw ua uk uy uz vc ve vi vn vu ws ye zm',
+            . 'tj tm tn to tr tt tw ua uk uy uz vc ve vi vn vu ws ye za zm',
         'or' => 'at bi ci ck cr er fk id it jm jp ke kr mm mu np pg th tz ug us',
         'org' => 'ac ae af ag ai al am ao ar au az ba bb bd bh bi bj bm bn bo br bs bt bw bz ci ck cn co cu cv cw '
             . 'cy dm do dz ec ee eg er es et fj fk fm ge gg gh gi gl gn gp gr gt gu gy hk hn ht hu il im in io '
             . 'iq ir je jm jo kg kh ki km kn kp kw ky kz la lb lc lk lr ls lv ly ma me mg mk ml mm mn mo ms mt '
             . 'mu mv mw mx my mz na ng ni np nr nz om pa pe pf pg ph pk pl pn pr ps pt py qa ro rs ru rw sa sb '
             . 'sc sd se sg sh sk sl sn so ss st sv sy sz tj tm tn to tr tt tw ua ug uk uy uz vc ve vi vn vu ws '
-            . 'ye yt zm zw',
+            . 'ye yt za zm zw',
         'plc' => 'ck er fk jm ly mm ng np pg uk',
     ];
 
@@ -676,7 +676,12 @@ class PasskeyLoginService
                     implode("\n\n", $paragraphs) . "\n\n" . str_replace('&amp;', '&', $link),
                     $store,
                     EMAIL_FROM,
-                    ['EMAIL_SUBJECT' => $escape($subject), 'EMAIL_MESSAGE_HTML' => $html],
+                    [
+                        'EMAIL_SUBJECT' => $escape($subject),
+                        'EMAIL_TO_NAME' => $escape($name),
+                        'EMAIL_FROM_NAME' => $escape($store),
+                        'EMAIL_MESSAGE_HTML' => $html,
+                    ],
                     'passkey_added'
                 );
             }
